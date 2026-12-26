@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kalender countdown beasiswa</title>
+<meta name="claude:search" content="Kalender meja yang bisa dibalik untuk menghitung mundur deadline beasiswa. Tiap lembar menampilkan H- sekian, nama beasiswa, negara, dan tanggal deadline.">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=EB+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#e8dcc0;--paper:#f7edd5;--ink:#3b2a1a;--top:#4a5235;--gold:#a8843c;--wine:#6e2b24;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#1c1710;--paper:#2e261a;--ink:#f0e2c0;--top:#353c26;--gold:#c2a05a;--wine:#e0a08c}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#1c1710;--paper:#2e261a;--ink:#f0e2c0;--top:#353c26;--gold:#c2a05a;--wine:#e0a08c}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 17px "EB Garamond",Georgia,serif;display:grid;justify-items:center;padding:18px 12px}
+.cal{width:min(290px,100%);perspective:900px}
+.rings{display:none}
+.page{background:radial-gradient(circle,transparent 55%,rgba(120,85,35,.22)),var(--paper);border:2px solid var(--gold);outline:1px solid var(--gold);outline-offset:4px;border-radius:145px 145px 4px 4px;overflow:hidden;text-align:center;transform-origin:top;padding:6px}
+.top{background:var(--top);color:#f4e7c5;border-radius:137px 137px 0 0;border-bottom:3px double var(--gold);padding:52px 34px 12px;font-style:italic;min-height:122px}
+.num{font:700 64px/1.1 Cinzel,serif;color:var(--wine);padding:20px 0 4px}
+.num::after{content:"❦";display:block;font:22px/1.4 serif;color:var(--gold)}
+.name{font:600 17px/1.4 Cinzel,serif;padding:6px 14px;min-height:80px}
+.meta{margin:0 30px 12px;padding:6px;border-top:1px solid var(--gold);border-bottom:1px solid var(--gold);font-style:italic}
+nav{display:flex;gap:12px;align-items:center;margin-top:16px}
+button{font:600 12px Cinzel,serif;border:1px solid var(--gold);border-radius:2px;padding:9px 12px;background:var(--top);color:#f4e7c5;cursor:pointer}
+button:focus-visible{outline:3px solid var(--gold)}
+.flip{animation:flip .45s ease-out}
+@keyframes flip{from{transform:rotateX(-90deg)}to{transform:none}}
+@media (prefers-reduced-motion:reduce){.flip{animation:none}}
+</style>
+</head>
+<body>
+<div class="cal">
+  <div class="rings"><i></i><i></i><i></i><i></i></div>
+  <div class="page" id="page" aria-live="polite">
+    <div class="top" id="date"></div>
+    <div class="num" id="num"></div>
+    <div class="name" id="name"></div>
+    <div class="meta" id="meta"></div>
+  </div>
+</div>
+<nav>
+  <button id="prev">Sebelumnya</button><span id="pos"></span><button id="next">Berikutnya</button>
+</nav>
+<script>
+// Ubah atau tambah deadline di sini: [tanggal, nama, negara]
+const DATA=[
+["2027-01-03","KAUST Fellowship","Arab Saudi"],
+["2027-01-15","Stipendium Hungaricum","Hongaria"],
+["2027-01-15","Uppsala University Scholarship","Swedia"],
+["2027-01-15","Lund University Global Scholarship","Swedia"],
+["2027-03-01","Austrian Government Scholarship (OeAD)","Austria"],
+["2027-03-26","Italian Government Scholarship","Italia"],
+["2027-04-29","MoE Taiwan Scholarship","Taiwan"]];
+const $=id=>document.getElementById(id);
+let i=0;
+function show(anim){
+  const now=new Date(), today=Date.UTC(now.getFullYear(),now.getMonth(),now.getDate());
+  const list=DATA.map(([d,n,c])=>({d:Date.parse(d),n,c})).filter(x=>x.d>=today).sort((a,b)=>a.d-b.d);
+  if(!list.length){$("num").textContent="–";$("name").textContent="Belum ada deadline mendatang. Tambahkan di daftar.";$("date").textContent="";$("meta").textContent="";$("pos").textContent="";return}
+  i=(i+list.length)%list.length;
+  const x=list[i], days=Math.round((x.d-today)/864e5);
+  $("date").textContent=new Intl.DateTimeFormat("id-ID",{weekday:"long",day:"numeric",month:"long",year:"numeric",timeZone:"UTC"}).format(x.d);
+  $("num").textContent=days?"H-"+days:"Hari H";
+  $("name").textContent=x.n;
+  $("meta").textContent=x.c;
+  $("pos").textContent=(i+1)+" / "+list.length;
+  if(anim){const p=$("page");p.classList.remove("flip");void p.offsetWidth;p.classList.add("flip")}
+}
+$("prev").onclick=()=>{i--;show(true)};
+$("next").onclick=()=>{i++;show(true)};
+show(false);
+setInterval(()=>show(false),60000);
+</script>
+</body>
+</html>
