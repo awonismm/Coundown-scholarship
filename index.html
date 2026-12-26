@@ -2,47 +2,87 @@
 <html lang="id">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Kalender countdown beasiswa</title>
-<meta name="claude:search" content="Kalender meja yang bisa dibalik untuk menghitung mundur deadline beasiswa. Tiap lembar menampilkan H- sekian, nama beasiswa, negara, dan tanggal deadline.">
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=EB+Garamond:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet">
+<meta name="claude:search" content="Kalender balik lebar bergaya Renaissance untuk menghitung mundur deadline beasiswa: H- sekian, nama, negara, dan tanggal, di atas latar transparan.">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Cormorant+Garamond:ital,wght@0,600;1,500&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light;--bg:#e8dcc0;--paper:#f7edd5;--ink:#3b2a1a;--top:#4a5235;--gold:#a8843c;--wine:#6e2b24;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#1c1710;--paper:#2e261a;--ink:#f0e2c0;--top:#353c26;--gold:#c2a05a;--wine:#e0a08c}}
-:root[data-theme=dark]{color-scheme:dark;--bg:#1c1710;--paper:#2e261a;--ink:#f0e2c0;--top:#353c26;--gold:#c2a05a;--wine:#e0a08c}
+html,body{margin:0;background:transparent}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:500 17px "EB Garamond",Georgia,serif;display:grid;justify-items:center;padding:18px 12px}
-.cal{width:min(290px,100%);perspective:900px}
-.rings{display:none}
-.page{background:radial-gradient(circle,transparent 55%,rgba(120,85,35,.22)),var(--paper);border:2px solid var(--gold);outline:1px solid var(--gold);outline-offset:4px;border-radius:145px 145px 4px 4px;overflow:hidden;text-align:center;transform-origin:top;padding:6px}
-.top{background:var(--top);color:#f4e7c5;border-radius:137px 137px 0 0;border-bottom:3px double var(--gold);padding:52px 34px 12px;font-style:italic;min-height:122px}
-.num{font:700 64px/1.1 Cinzel,serif;color:var(--wine);padding:20px 0 4px}
-.num::after{content:"❦";display:block;font:22px/1.4 serif;color:var(--gold)}
-.name{font:600 17px/1.4 Cinzel,serif;padding:6px 14px;min-height:80px}
-.meta{margin:0 30px 12px;padding:6px;border-top:1px solid var(--gold);border-bottom:1px solid var(--gold);font-style:italic}
-nav{display:flex;gap:12px;align-items:center;margin-top:16px}
-button{font:600 12px Cinzel,serif;border:1px solid var(--gold);border-radius:2px;padding:9px 12px;background:var(--top);color:#f4e7c5;cursor:pointer}
-button:focus-visible{outline:3px solid var(--gold)}
-.flip{animation:flip .45s ease-out}
-@keyframes flip{from{transform:rotateX(-90deg)}to{transform:none}}
-@media (prefers-reduced-motion:reduce){.flip{animation:none}}
+body{padding:8px;color:#3b2a1a;font:600 18px "Cormorant Garamond",Georgia,serif;text-align:center}
+[hidden]{display:none!important}
+.stage{max-width:460px;height:430px;margin:auto;position:relative}
+.env{position:absolute;left:0;right:0;top:60px;height:340px;perspective:1000px;background:linear-gradient(135deg,#e9d3a1,#c9a466);border:2px solid #9c7a2f;border-radius:6px;box-shadow:inset 0 0 0 5px #ecd9ac,inset 0 0 0 6px #9c7a2f,0 10px 26px rgba(0,0,0,.4);animation:drop .9s cubic-bezier(.3,1.4,.5,1) both}
+.flap{position:absolute;left:0;right:0;top:0;height:120px;background:#b98f4f;clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:top;transition:transform .8s;z-index:2}
+#seal{position:absolute;left:50%;top:88px;z-index:3;width:66px;height:66px;margin-left:-33px;padding:0;border:0;outline:0;border-radius:50%;font-size:32px;background:radial-gradient(circle at 35% 30%,#a8463c,#5a1b18);box-shadow:0 3px 8px rgba(0,0,0,.6);animation:pulse 1.6s 1s infinite}
+.front{position:absolute;left:14px;right:14px;top:165px;transition:opacity .4s}
+.num{font:700 52px/1.1 Cinzel,serif;color:#6e2320}
+.name{font:700 17px/1.35 Cinzel,serif}
+.front i{display:block;margin-top:4px}
+.open .flap{transform:rotateX(180deg)}
+.open #seal{animation:crack .5s forwards;pointer-events:none}
+.open .front{opacity:0}
+#letter{position:absolute;inset:6px 8px;overflow:auto;padding:20px 26px;border-radius:3px;background:repeating-linear-gradient(transparent 0 137px,rgba(120,85,35,.22) 138px,rgba(255,255,255,.5) 140px),radial-gradient(circle,#fbf2d8 55%,#e3cc97);box-shadow:inset 0 0 0 4px #fbf2d8,inset 0 0 0 5px #9c7a2f,0 10px 26px rgba(0,0,0,.45);animation:unfold 1.3s ease-in-out}
+#letter h2{font:700 19px/1.35 Cinzel,serif;margin:8px 0}
+#letter>*{animation:rise .5s 1s both}
+a{color:#7a2d27;font-weight:700}
+nav{display:flex;justify-content:center;align-items:center;gap:12px;margin-top:8px}
+nav span{background:#f7edd2;border-radius:99px;padding:0 12px}
+button{font:700 12px Cinzel,serif;padding:9px 14px;cursor:pointer;color:#f1d98e;background:#3f4a2c;border:1px solid #d4b25e;outline:1px solid #3f4a2c;outline-offset:2px}
+button:focus-visible{outline:3px solid #d4b25e}
+.swap{animation:swap .7s ease both!important}
+#letter.closing{animation:away .5s ease-in forwards}
+@keyframes drop{from{opacity:0;transform:translateY(-120px) rotate(-10deg) scale(.7)}}
+@keyframes swap{from{opacity:0;transform:translateX(120px) rotate(8deg)}}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}}
+@keyframes pulse{50%{transform:scale(1.14) rotate(8deg)}}
+@keyframes crack{to{opacity:0;transform:translateY(70px) rotate(50deg) scale(.6)}}
+@keyframes unfold{0%{clip-path:inset(36% 0 36% 0);transform:translateY(80px)}30%{clip-path:inset(36% 0 36% 0);transform:none}65%{clip-path:inset(0 0 36% 0)}100%{clip-path:inset(-40px)}}
+@keyframes away{to{opacity:0;transform:translateY(120px) rotate(8deg) scale(.4)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* segel lilin */
+.front i{margin-top:0}
+#land{font-style:normal;font-weight:700;color:#3f4a2c;margin-top:2px}
+#seal{width:78px;height:74px;margin-left:-39px;top:82px;border-radius:47% 53% 44% 56%/55% 46% 54% 45%;color:#d98b7e;text-shadow:-1px -1px 1px #3a0d0b,1px 1px 1px #e8a092;background:radial-gradient(circle at 36% 30%,#b9463a,#8a2620 55%,#5c1512);box-shadow:inset 2px 3px 5px rgba(255,190,170,.45),inset -3px -5px 8px rgba(40,0,0,.6),0 4px 7px rgba(0,0,0,.55),9px 8px 0 -8px #8a2620,-7px -9px 0 -9px #8a2620}
+#seal::after{content:"";position:absolute;inset:11px 13px;border-radius:50%;box-shadow:inset 2px 2px 4px rgba(40,0,0,.65),inset -2px -2px 3px rgba(255,170,150,.45),0 0 0 2px rgba(92,21,18,.6)}
+#seal{width:104px;height:104px;margin-left:-52px;top:68px;background:none;box-shadow:none;border-radius:50%;text-shadow:none;filter:drop-shadow(0 5px 5px rgba(0,0,0,.5))}
+#seal::after{content:none}
+#seal svg{width:100%;height:100%;display:block}
+.front{top:178px}
+/* surat resmi */
+.stage{height:540px}
+.env{top:110px}
+#letter{text-align:left;line-height:1.3;font-size:17px}
+#letter p{margin:9px 0}
+.when,.sign{text-align:right}
+figure{margin:10px auto;width:78%;background:#fffdf6;padding:7px 7px 3px;box-shadow:0 3px 9px rgba(0,0,0,.35);transform:rotate(-2deg);text-align:center;font-style:italic;font-size:15px;position:relative}
+figure::before{content:"";position:absolute;top:-8px;left:50%;width:70px;height:18px;margin-left:-35px;background:rgba(184,146,63,.55)}
+figure img{width:100%;height:140px;object-fit:cover;display:block}
+#close{display:block;margin:12px auto 0}
 </style>
 </head>
 <body>
-<div class="cal">
-  <div class="rings"><i></i><i></i><i></i><i></i></div>
-  <div class="page" id="page" aria-live="polite">
-    <div class="top" id="date"></div>
-    <div class="num" id="num"></div>
-    <div class="name" id="name"></div>
-    <div class="meta" id="meta"></div>
+<div class="stage">
+  <div class="env" id="env">
+    <div class="flap"></div>
+    <button id="seal" aria-label="Buka surat"><svg viewBox="0 0 120 120" aria-hidden="true"><defs><radialGradient id="w" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#d4483c"/><stop offset=".55" stop-color="#9c1f1c"/><stop offset="1" stop-color="#5a0d0e"/></radialGradient></defs><path d="M114.4 50.1Q114.2 60.0 112.1 69.1Q110.0 78.2 106.2 86.9Q102.3 95.5 94.6 101.0Q86.8 106.4 78.0 109.3Q69.2 112.2 59.8 113.3Q50.4 114.5 40.5 112.8Q30.5 111.0 23.0 104.2Q15.5 97.3 10.6 88.6Q5.6 79.8 5.8 69.9Q5.9 60.0 6.5 50.4Q7.1 40.8 12.7 32.9Q18.3 25.0 25.7 19.2Q33.1 13.5 42.0 10.5Q50.8 7.6 60.1 7.2Q69.4 6.8 79.4 7.9Q89.5 8.9 97.1 15.7Q104.7 22.5 109.7 31.3Q114.6 40.1 114.4 50.1Z" fill="url(#w)"/><circle cx="60" cy="60" r="44" fill="none" stroke="#4a0809" stroke-width="4" opacity=".7"/><circle cx="61.5" cy="61.5" r="44" fill="none" stroke="#e8736a" stroke-width="1.6"/><circle cx="60" cy="60" r="40" fill="#8f1b19"/><circle cx="60" cy="60" r="37" fill="none" stroke="#e0685f" stroke-width="1" stroke-dasharray="1 3"/><g style="color:#3f0607" stroke="#3f0607" transform="translate(-1 -1)"><g fill="none" stroke-width="2.6" stroke-linecap="round"><path d="M60 56c3-3 8 0 6 4s-10 5-12-1 3-12 10-11 12 8 9 15-13 12-21 7-10-17-2-24"/><path d="M40 47c6-15 31-17 40-3M82 46c8 14-1 33-18 36M62 83c-17 3-31-12-27-30M40 66c5 8 14 12 23 11M78 62c-2 7-6 10-11 12"/><path d="M42 82c-9-2-15 3-17 9 8 3 15 0 17-9zM78 82c9-2 15 3 17 9-8 3-15 0-17-9z"/></g></g><g stroke="#f08a7e" transform="translate(1 1)"><g fill="none" stroke-width="2.6" stroke-linecap="round"><path d="M60 56c3-3 8 0 6 4s-10 5-12-1 3-12 10-11 12 8 9 15-13 12-21 7-10-17-2-24"/><path d="M40 47c6-15 31-17 40-3M82 46c8 14-1 33-18 36M62 83c-17 3-31-12-27-30M40 66c5 8 14 12 23 11M78 62c-2 7-6 10-11 12"/><path d="M42 82c-9-2-15 3-17 9 8 3 15 0 17-9zM78 82c9-2 15 3 17 9-8 3-15 0-17-9z"/></g></g><g stroke="#bb342d"><g fill="none" stroke-width="2.6" stroke-linecap="round"><path d="M60 56c3-3 8 0 6 4s-10 5-12-1 3-12 10-11 12 8 9 15-13 12-21 7-10-17-2-24"/><path d="M40 47c6-15 31-17 40-3M82 46c8 14-1 33-18 36M62 83c-17 3-31-12-27-30M40 66c5 8 14 12 23 11M78 62c-2 7-6 10-11 12"/><path d="M42 82c-9-2-15 3-17 9 8 3 15 0 17-9zM78 82c9-2 15 3 17 9-8 3-15 0-17-9z"/></g></g></svg></button>
+    <div class="front"><div class="num" id="num"></div><div class="name" id="name"></div><i id="land"></i><i id="date"></i></div>
+  </div>
+  <div id="letter" hidden>
+    <div class="when" id="when"></div>
+    <p>Perihal: <b id="title"></b><br><span id="meta"></span></p>
+    <p>Kepada calon penerima beasiswa,</p>
+    <figure id="fig" hidden><img id="pic" alt=""><figcaption id="cap"></figcaption></figure>
+    <p>Dengan surat ini kami sampaikan rincian beasiswa yang sedang kamu tuju.</p>
+    <p><b>Pendanaan.</b> <span id="fund"></span></p>
+    <p><b>Jurusan dan jenjang.</b> <span id="major"></span></p>
+    <p>Keterangan lengkap tersedia di <a id="link" target="_blank" rel="noopener">web resmi beasiswa</a>. Semoga lancar.</p>
+    <p class="sign">Salam hangat,<br><i>Rey World</i></p>
+    <button id="close">Lipat surat</button>
   </div>
 </div>
-<nav>
-  <button id="prev">Sebelumnya</button><span id="pos"></span><button id="next">Berikutnya</button>
-</nav>
+<nav><button id="prev">Sebelumnya</button><span id="pos"></span><button id="next">Berikutnya</button></nav>
 <script>
-// Ubah atau tambah deadline di sini: [tanggal, nama, negara]
 const DATA=[
 ["2027-01-03","KAUST Fellowship","Arab Saudi"],
 ["2027-01-15","Stipendium Hungaricum","Hongaria"],
@@ -51,25 +91,49 @@ const DATA=[
 ["2027-03-01","Austrian Government Scholarship (OeAD)","Austria"],
 ["2027-03-26","Italian Government Scholarship","Italia"],
 ["2027-04-29","MoE Taiwan Scholarship","Taiwan"]];
-const $=id=>document.getElementById(id);
-let i=0;
-function show(anim){
-  const now=new Date(), today=Date.UTC(now.getFullYear(),now.getMonth(),now.getDate());
-  const list=DATA.map(([d,n,c])=>({d:Date.parse(d),n,c})).filter(x=>x.d>=today).sort((a,b)=>a.d-b.d);
-  if(!list.length){$("num").textContent="–";$("name").textContent="Belum ada deadline mendatang. Tambahkan di daftar.";$("date").textContent="";$("meta").textContent="";$("pos").textContent="";return}
-  i=(i+list.length)%list.length;
-  const x=list[i], days=Math.round((x.d-today)/864e5);
-  $("date").textContent=new Intl.DateTimeFormat("id-ID",{weekday:"long",day:"numeric",month:"long",year:"numeric",timeZone:"UTC"}).format(x.d);
-  $("num").textContent=days?"H-"+days:"Hari H";
-  $("name").textContent=x.n;
-  $("meta").textContent=x.c;
-  $("pos").textContent=(i+1)+" / "+list.length;
-  if(anim){const p=$("page");p.classList.remove("flip");void p.offsetWidth;p.classList.add("flip")}
+const INFO={
+"KAUST Fellowship":["Full: tuition, uang saku, asrama, asuransi.","Contoh jurusan: Biomedical Engineering, Bioengineering, Biomedical Sciences, Computer Science (AI). Master/PhD. Cek juga: prioritas Round 1 tercatat 1 Desember 2026.","https://admissions.kaust.edu.sa"],
+"Stipendium Hungaricum":["Full: tuition, uang saku, asrama.","Banyak program biomedical/medical berbahasa Inggris. Master/PhD.","https://stipendiumhungaricum.hu/apply/"],
+"Uppsala University Scholarship":["Sebagian atau penuh, tergantung program.","Master. Daftar program dulu lewat universityadmissions.se.","https://www.uu.se/en/study/masters-studies/scholarships/uppsala-university-scholarships"],
+"Lund University Global Scholarship":["Potongan 75% tuition; sisanya bayar sendiri.","Master. Dinilai otomatis saat apply program Lund.","https://www.lunduniversity.lu.se/study/admission-degree-studies/scholarships-and-awards/lund-university-global-scholarship"],
+"Austrian Government Scholarship (OeAD)":["€1.200 per bulan, travel, asuransi.","Master/PhD/riset. Perlu rencana riset atau afiliasi institusi Austria.","https://oead.at/en/"],
+"Italian Government Scholarship":["Tuition, €900 per bulan, asuransi.","Master/PhD. Apply lewat portal Study in Italy.","https://studyinitaly.esteri.it/"],
+"MoE Taiwan Scholarship":["Tuition (ada batas maksimal) dan uang saku bulanan.","S1/Master/PhD. Apply lewat TETO Indonesia.","https://taiwanscholarship.moe.gov.tw/web/index.aspx"]};
+const CAMPUS={"KAUST Fellowship":"King Abdullah University of Science and Technology","Stipendium Hungaricum":"Semmelweis University","Uppsala University Scholarship":"Uppsala University","Lund University Global Scholarship":"Lund University","Austrian Government Scholarship (OeAD)":"University of Vienna","Italian Government Scholarship":"University of Bologna","MoE Taiwan Scholarship":"National Taiwan University"};
+async function photo(n){
+  const t=CAMPUS[n];$("fig").hidden=true;$("pic").dataset.t=t||"";
+  if(!t)return;
+  try{
+    const r=await fetch("https://en.wikipedia.org/api/rest_v1/page/media-list/"+encodeURIComponent(t.replace(/ /g,"_")));
+    const m=(await r.json()).items.find(x=>x.type==="image"&&/\.jpe?g$/i.test(x.title||""));
+    if(!m||$("pic").dataset.t!==t)return;
+    $("pic").src="https:"+m.srcset[0].src;$("pic").alt=t;$("cap").textContent="Lampiran: "+t;$("fig").hidden=false;
+  }catch(e){}
 }
-$("prev").onclick=()=>{i--;show(true)};
-$("next").onclick=()=>{i++;show(true)};
-show(false);
-setInterval(()=>show(false),60000);
+const $=id=>document.getElementById(id);
+let i=0,timer;
+function fill(){
+  const now=new Date(),today=Date.UTC(now.getFullYear(),now.getMonth(),now.getDate());
+  const list=DATA.filter(x=>Date.parse(x[0])>=today);
+  if(!list.length){$("name").textContent="Belum ada deadline mendatang";$("num").textContent="–";$("date").textContent=$("land").textContent=$("pos").textContent="";$("seal").hidden=true;return}
+  i=(i+list.length)%list.length;
+  const [d,n,c]=list[i],days=Math.round((Date.parse(d)-today)/864e5),f=INFO[n]||["","Belum ada info.",""];
+  $("num").textContent=days?"H-"+days:"Hari H";
+  $("name").textContent=$("title").textContent=n;$("land").textContent=c;
+  $("date").textContent=new Intl.DateTimeFormat("id-ID",{day:"numeric",month:"long",year:"numeric",timeZone:"UTC"}).format(Date.parse(d));
+  $("meta").textContent="Batas pendaftaran: "+$("date").textContent+" ("+c+")";
+  $("when").textContent=new Intl.DateTimeFormat("id-ID",{day:"numeric",month:"long",year:"numeric"}).format(now);photo(n);
+  $("fund").textContent=f[0];$("major").textContent=f[1];$("link").hidden=!f[2];$("link").href=f[2];
+  $("pos").textContent=(i+1)+" / "+list.length;
+}
+function shut(){clearTimeout(timer);$("letter").hidden=true;$("letter").classList.remove("closing");$("env").hidden=false;$("env").classList.remove("open","swap")}
+function move(step){i+=step;shut();fill();void $("env").offsetWidth;$("env").classList.add("swap")}
+$("seal").onclick=()=>{$("env").classList.remove("swap");$("env").classList.add("open");clearTimeout(timer);timer=setTimeout(()=>{$("env").hidden=true;$("letter").hidden=false;$("close").focus()},900)};
+$("close").onclick=()=>{$("letter").classList.add("closing");timer=setTimeout(()=>{shut();$("seal").focus()},500)};
+$("prev").onclick=()=>move(-1);
+$("next").onclick=()=>move(1);
+fill();
+setInterval(fill,60000);
 </script>
 </body>
 </html>
