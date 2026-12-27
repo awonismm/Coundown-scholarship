@@ -83,7 +83,7 @@ nav{margin-top:12px}
 </div>
 <nav><button id="prev">Sebelumnya</button><span id="pos"></span><button id="next">Berikutnya</button></nav>
 <script>
-const DATA=[
+let DATA=[
 ["2027-01-03","KAUST Fellowship","Arab Saudi"],
 ["2027-01-15","Stipendium Hungaricum","Hongaria"],
 ["2027-01-15","Uppsala University Scholarship","Swedia"],
@@ -106,7 +106,7 @@ function fill(){
   const list=DATA.filter(x=>Date.parse(x[0])>=today);
   if(!list.length){$("name").textContent="Belum ada deadline mendatang";$("num").textContent="–";$("date").textContent=$("land").textContent=$("pos").textContent="";$("seal").hidden=true;return}
   i=(i+list.length)%list.length;
-  const [d,n,c]=list[i],days=Math.round((Date.parse(d)-today)/864e5),f=INFO[n]||["","Belum ada info.",""];
+  const [d,n,c]=list[i],days=Math.round((Date.parse(d)-today)/864e5),f=INFO[n]||["Belum ada info.","Belum ada info.",list[i][3]||""];
   $("num").textContent=days?"H-"+days:"Hari H";
   $("name").textContent=$("title").textContent=n;$("land").textContent=c;
   $("date").textContent=new Intl.DateTimeFormat("id-ID",{day:"numeric",month:"long",year:"numeric",timeZone:"UTC"}).format(Date.parse(d));
@@ -123,6 +123,8 @@ $("prev").onclick=()=>move(-1);
 $("next").onclick=()=>move(1);
 fill();
 setInterval(fill,60000);
+// data terbaru dari Notion; kalau gagal, pakai daftar cadangan di atas
+fetch("data.json",{cache:"no-store"}).then(r=>r.ok?r.json():Promise.reject()).then(d=>{DATA=d;i=0;shut();$("seal").hidden=false;fill()}).catch(()=>{});
 </script>
 </body>
 </html>
